@@ -1,0 +1,12 @@
+{
+  "rewrites": [
+    {
+      "source": "/api-sisehat/:match*",
+      "destination": "http://health9.site.je/api-sisehat/:match*"
+    },
+    {
+      "source": "/(.*)",
+      "destination": "/index.html"
+    }
+  ]
+}

@@ -1,0 +1,1 @@
+﻿https://vocal-announce-cloud-structure.trycloudflare.com/webhook/predict

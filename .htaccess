@@ -1,0 +1,22 @@
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteBase /
+
+  # Kompatibilitas (opsional): jika API ditaruh di /api-sisehat/,
+  # tetap bisa diakses lewat /sisehat/api-sisehat/*.
+  # Path utama aplikasi tetap /sisehat/api-sisehat/ (lihat src/service/api.js).
+  RewriteCond %{DOCUMENT_ROOT}/sisehat/api-sisehat/$1 !-f
+  RewriteCond %{DOCUMENT_ROOT}/api-sisehat/$1 -f
+  RewriteRule ^sisehat/api-sisehat/(.*)$ /api-sisehat/$1 [L]
+
+  # Abaikan folder API agar PHP tetap dieksekusi normal
+  RewriteRule ^(sisehat/)?api-sisehat/ - [L]
+
+  # Abaikan file dan direktori fisik yang benar-benar ada
+  RewriteCond %{REQUEST_FILENAME} -f [OR]
+  RewriteCond %{REQUEST_FILENAME} -d
+  RewriteRule ^ - [L]
+
+  # Arahkan semua rute halaman React Router ke index.html
+  RewriteRule ^ index.html [L]
+</IfModule>

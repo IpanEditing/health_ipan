@@ -1,0 +1,60 @@
+# ==========================================================
+# n8n untuk Health Analytics Suite (Docker)
+# ==========================================================
+# Jalankan:
+#   docker compose -f docker-compose.n8n.yml up -d
+#
+# Buka editor: http://localhost:5678
+# Webhook produksi (workflow "si-sehat"): /webhook/predict
+#
+# Catatan:
+# - Data n8n disimpan di %USERPROFILE%\.n8n (sama seperti container lama),
+#   jadi semua workflow & credential tetap ada.
+# - Untuk produksi, ubah N8N_HOST / N8N_PROTOCOL / N8N_WEBHOOK_URL
+#   sesuai domain tunnel (lihat N8N_WEBHOOK_GUIDE.md).
+# ==========================================================
+
+name: health-n8n
+
+services:
+  n8n:
+    image: n8nio/n8n:latest
+    container_name: n8n
+    restart: unless-stopped
+    ports:
+      - "5678:5678"
+    environment:
+      N8N_HOST: ${N8N_HOST:-localhost}
+      N8N_PORT: 5678
+      N8N_PROTOCOL: ${N8N_PROTOCOL:-http}
+      WEBHOOK_URL: ${N8N_WEBHOOK_URL:-http://localhost:5678/}
+      GENERIC_TIMEZONE: Asia/Jakarta
+      TZ: Asia/Jakarta
+      # false agar login editor tetap bisa lewat http:// di jaringan lokal
+      N8N_SECURE_COOKIE: "false"
+      N8N_DIAGNOSTICS_ENABLED: "false"
+      N8N_LOG_LEVEL: info
+    volumes:
+      - "${USERPROFILE}/.n8n:/home/node/.n8n"
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "wget -q --spider http://localhost:5678/healthz || exit 1",
+        ]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+
+  # Opsional: expose n8n ke internet dengan HTTPS (Cloudflare Tunnel).
+  # Aktifkan hanya jika CLOUDFLARE_TUNNEL_TOKEN sudah diisi:
+  #   docker compose -f docker-compose.n8n.yml --profile tunnel up -d
+  cloudflared:
+    image: cloudflare/cloudflared:latest
+    container_name: health-n8n-tunnel
+    restart: unless-stopped
+    profiles: ["tunnel"]
+    command: tunnel --no-autoupdate run --token ${CLOUDFLARE_TUNNEL_TOKEN}
+    depends_on:
+      - n8n

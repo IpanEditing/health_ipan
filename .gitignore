@@ -1,0 +1,44 @@
+# Logs
+logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+node_modules
+dist
+dist-ssr
+*.local
+
+# Editor directories and files
+.vscode/*
+!.vscode/extensions.json
+.idea
+.DS_Store
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+.vercel
+
+# Environment (jangan commit kredensial)
+.env
+.env.local
+.env.*.local
+.env.production
+!.env.example
+
+# URL tunnel sementara
+URL_TUNNEL.txt
+
+# Kredensial database lokal
+config.local.php
+htdocs/sisehat/api-sisehat/config.local.php
+
+# Backup n8n (berisi credential terenkripsi & hash password)
+n8n/backup/*.sqlite
+n8n/backup/*.sqlite-shm
+n8n/backup/*.sqlite-wal
